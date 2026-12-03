@@ -219,6 +219,9 @@ def corr_mat(
     target : Optional[pd.DataFrame | str], optional
         Specify target for correlation. E.g. label column to generate only the \
         correlations between each feature and the label, by default None
+        A Series target is aligned with ``data`` by index label; a list or ndarray \
+        target must have the same length as ``data`` and is paired with its rows \
+        positionally.
     method : Literal['pearson', 'spearman', 'kendall'], optional
         method: {"pearson", "spearman", "kendall"}, by default "pearson"
         * pearson: measures linear relationships and requires normally distributed \
@@ -257,7 +260,18 @@ def corr_mat(
             data = data.drop(target, axis=1)
 
         elif isinstance(target, (list, pd.Series, np.ndarray)):
-            target_data = pd.Series(target)
+            if isinstance(target, pd.Series):
+                target_data = target
+            else:
+                if len(target) != len(data):
+                    msg = (
+                        f"Length of target ({len(target)}) does not match "
+                        f"number of rows in data ({len(data)})"
+                    )
+                    raise ValueError(msg)
+                # Build the Series on the data's index so that corrwith
+                # (which aligns on labels) pairs values with the right rows.
+                target_data = pd.Series(target, index=data.index)
             target = target_data.name
 
         corr = pd.DataFrame(

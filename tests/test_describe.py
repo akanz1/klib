@@ -124,6 +124,27 @@ class Test_corr_mat(unittest.TestCase):
             colored=False,
         ).shape == (4, 1)
 
+    def test_target_index_alignment(self):
+        # List/ndarray targets must be paired with rows positionally even when
+        # `data` does not carry a default RangeIndex; a Series target is
+        # aligned on index labels.
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]}, index=[10, 11, 12, 13])
+
+        for target in ([1, 2, 3, 4], np.array([1, 2, 3, 4])):
+            corr = corr_mat(df, target=target, colored=False)
+            assert np.allclose(corr.loc["a"], 1.0)
+            assert np.allclose(corr.loc["b"], 0.6)
+
+        series = pd.Series([1, 2, 3, 4], index=[10, 11, 12, 13], name="target")
+        corr = corr_mat(df, target=series, colored=False)
+        assert np.allclose(corr.loc["a"], 1.0)
+        assert np.allclose(corr.loc["b"], 0.6)
+
+    def test_target_length_mismatch(self):
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]}, index=[10, 11, 12, 13])
+        with pytest.raises(ValueError, match="does not match"):
+            corr_mat(df, target=[1, 2, 3], colored=False)
+
 
 class Test_plots(unittest.TestCase):
     def tearDown(self):
