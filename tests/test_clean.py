@@ -347,8 +347,17 @@ class Test_mv_col_handling(unittest.TestCase):
     def test_mv_col_handling(self) -> None:
         data, cols_mv, drop_cols = mv_col_handling(self.df_mv, return_details=True)
         assert cols_mv == ["m1", "m2"]
-        assert drop_cols == []
+        assert drop_cols == ["m1"]
         assert data.columns.tolist() == ["m2", "y"]
+
+    def test_mv_col_handling_single_numeric_column(self) -> None:
+        # After m1 is dropped, m2 is the only column left to correlate with.
+        data, _, drop_cols = mv_col_handling(
+            self.df_mv[["m1", "m2"]],
+            return_details=True,
+        )
+        assert drop_cols == ["m1"]
+        assert data.columns.tolist() == ["m2"]
 
     def test_mv_col_handling_target(self) -> None:
         data, _, drop_cols = mv_col_handling(
