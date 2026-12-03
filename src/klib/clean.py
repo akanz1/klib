@@ -470,7 +470,7 @@ def mv_col_handling(
     data_temp = data_local.copy()
     for col in cols_mv:
         corrmat = corr_mat(data_temp, colored=False)
-        if abs(corrmat[col]).nlargest(2)[1] > corr_thresh_features:
+        if abs(corrmat[col]).nlargest(2).iloc[1] > corr_thresh_features:
             high_corr_features.append(col)
             data_temp = data_temp.drop(columns=[col])
 

@@ -11,6 +11,7 @@ from klib.clean import clean_column_names
 from klib.clean import convert_datatypes
 from klib.clean import data_cleaning
 from klib.clean import drop_missing
+from klib.clean import mv_col_handling
 from klib.clean import pool_duplicate_subsets
 
 
@@ -328,3 +329,32 @@ class Test_pool_duplicate_subsets(unittest.TestCase):
             exclude=["c1"],
             return_details=True,
         )[1] == ["c2", "c5", "c6"]
+
+
+class Test_mv_col_handling(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        # m1 and m2 share the same missing pattern (50% missing), y is uncorrelated
+        # with that pattern.
+        cls.df_mv = pd.DataFrame(
+            {
+                "m1": [np.nan] * 10 + [1.0] * 10,
+                "m2": [np.nan] * 10 + [2.0] * 10,
+                "y": [0, 1] * 10,
+            },
+        )
+
+    def test_mv_col_handling(self) -> None:
+        data, cols_mv, drop_cols = mv_col_handling(self.df_mv, return_details=True)
+        assert cols_mv == ["m1", "m2"]
+        assert drop_cols == []
+        assert data.columns.tolist() == ["m2", "y"]
+
+    def test_mv_col_handling_target(self) -> None:
+        data, _, drop_cols = mv_col_handling(
+            self.df_mv,
+            target="y",
+            return_details=True,
+        )
+        assert drop_cols == ["m1"]
+        assert data.columns.tolist() == ["m2", "y"]
