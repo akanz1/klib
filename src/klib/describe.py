@@ -263,6 +263,12 @@ def corr_mat(
             if isinstance(target, pd.Series):
                 target_data = target
             else:
+                if isinstance(target, np.ndarray) and target.ndim != 1:
+                    msg = (
+                        f"target ndarray must be one-dimensional, "
+                        f"got {target.ndim} dimension(s)"
+                    )
+                    raise ValueError(msg)
                 if len(target) != len(data):
                     msg = (
                         f"Length of target ({len(target)}) does not match "
