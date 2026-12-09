@@ -135,7 +135,12 @@ class Test_corr_mat(unittest.TestCase):
             assert np.allclose(corr.loc["a"], 1.0)
             assert np.allclose(corr.loc["b"], 0.6)
 
-        series = pd.Series([1, 2, 3, 4], index=[10, 11, 12, 13], name="target")
+        # Series target carries the same labels in a permuted order, so label
+        # alignment (index 10 -> 1, 11 -> 2, 12 -> 3, 13 -> 4) recovers the
+        # target and reproduces the positional result above. Pairing the values
+        # positionally instead would give corr(a) = -1.0, corr(b) = -0.6, so
+        # this case fails if the series is not aligned on its index.
+        series = pd.Series([4, 3, 2, 1], index=[13, 12, 11, 10], name="target")
         corr = corr_mat(df, target=series, colored=False)
         assert np.allclose(corr.loc["a"], 1.0)
         assert np.allclose(corr.loc["b"], 0.6)
