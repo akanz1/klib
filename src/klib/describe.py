@@ -198,7 +198,7 @@ def corr_mat(
     data: pd.DataFrame,
     split: Literal["pos", "neg", "high", "low"] | None = None,
     threshold: float = 0,
-    target: pd.DataFrame | pd.Series | np.ndarray | str | None = None,
+    target: pd.DataFrame | pd.Series | list | np.ndarray | str | None = None,
     method: Literal["pearson", "spearman", "kendall"] = "pearson",
     *,
     colored: bool = True,
@@ -216,7 +216,7 @@ def corr_mat(
     threshold : float, optional
         Value between 0 and 1 to set the correlation threshold, by default 0 unless \
         split = "high" or split = "low", in which case default is 0.3
-    target : Optional[pd.DataFrame | str], optional
+    target : Optional[pd.DataFrame | pd.Series | list | np.ndarray | str], optional
         Specify target for correlation. E.g. label column to generate only the \
         correlations between each feature and the label, by default None
         A Series target is aligned with ``data`` by index label; a list or ndarray \
