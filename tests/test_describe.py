@@ -150,6 +150,13 @@ class Test_corr_mat(unittest.TestCase):
         with pytest.raises(ValueError, match="does not match"):
             corr_mat(df, target=[1, 2, 3], colored=False)
 
+    def test_target_scalar_array(self):
+        # A zero-dimensional ndarray cannot be paired with rows; raise the same
+        # ValueError contract instead of an incidental TypeError from len().
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]})
+        with pytest.raises(ValueError, match="one-dimensional"):
+            corr_mat(df, target=np.array(5), colored=False)
+
 
 class Test_plots(unittest.TestCase):
     def tearDown(self):
