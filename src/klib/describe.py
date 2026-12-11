@@ -194,11 +194,28 @@ def cat_plot(  # noqa: C901, PLR0915
     return gs
 
 
+def _target_series(target: list | pd.Series | np.ndarray, data: pd.DataFrame) -> pd.Series:
+    """Return ``target`` as a Series that ``data.corrwith`` pairs with the right rows."""
+    if isinstance(target, pd.Series):
+        return target
+    if isinstance(target, np.ndarray) and target.ndim != 1:
+        msg = f"target ndarray must be one-dimensional, got {target.ndim} dimension(s)"
+        raise ValueError(msg)
+    if len(target) != len(data):
+        msg = (
+            f"Length of target ({len(target)}) does not match number of rows in data ({len(data)})"
+        )
+        raise ValueError(msg)
+    # Build the Series on the data's index so that corrwith
+    # (which aligns on labels) pairs values with the right rows.
+    return pd.Series(target, index=data.index)
+
+
 def corr_mat(
     data: pd.DataFrame,
     split: Literal["pos", "neg", "high", "low"] | None = None,
     threshold: float = 0,
-    target: pd.DataFrame | pd.Series | np.ndarray | str | None = None,
+    target: pd.DataFrame | pd.Series | list | np.ndarray | str | None = None,
     method: Literal["pearson", "spearman", "kendall"] = "pearson",
     *,
     colored: bool = True,
@@ -216,9 +233,12 @@ def corr_mat(
     threshold : float, optional
         Value between 0 and 1 to set the correlation threshold, by default 0 unless \
         split = "high" or split = "low", in which case default is 0.3
-    target : Optional[pd.DataFrame | str], optional
+    target : Optional[pd.DataFrame | pd.Series | list | np.ndarray | str], optional
         Specify target for correlation. E.g. label column to generate only the \
         correlations between each feature and the label, by default None
+        A Series target is aligned with ``data`` by index label; a list or ndarray \
+        target must have the same length as ``data`` and is paired with its rows \
+        positionally.
     method : Literal['pearson', 'spearman', 'kendall'], optional
         method: {"pearson", "spearman", "kendall"}, by default "pearson"
         * pearson: measures linear relationships and requires normally distributed \
@@ -257,7 +277,7 @@ def corr_mat(
             data = data.drop(target, axis=1)
 
         elif isinstance(target, (list, pd.Series, np.ndarray)):
-            target_data = pd.Series(target)
+            target_data = _target_series(target, data)
             target = target_data.name
 
         corr = pd.DataFrame(

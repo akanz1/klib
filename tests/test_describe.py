@@ -124,6 +124,39 @@ class Test_corr_mat(unittest.TestCase):
             colored=False,
         ).shape == (4, 1)
 
+    def test_target_index_alignment(self):
+        # List/ndarray targets must be paired with rows positionally even when
+        # `data` does not carry a default RangeIndex; a Series target is
+        # aligned on index labels.
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]}, index=[10, 11, 12, 13])
+
+        for target in ([1, 2, 3, 4], np.array([1, 2, 3, 4])):
+            corr = corr_mat(df, target=target, colored=False)
+            assert np.allclose(corr.loc["a"], 1.0)
+            assert np.allclose(corr.loc["b"], 0.6)
+
+        # Series target carries the same labels in a permuted order, so label
+        # alignment (index 10 -> 1, 11 -> 2, 12 -> 3, 13 -> 4) recovers the
+        # target and reproduces the positional result above. Pairing the values
+        # positionally instead would give corr(a) = -1.0, corr(b) = -0.6, so
+        # this case fails if the series is not aligned on its index.
+        series = pd.Series([4, 3, 2, 1], index=[13, 12, 11, 10], name="target")
+        corr = corr_mat(df, target=series, colored=False)
+        assert np.allclose(corr.loc["a"], 1.0)
+        assert np.allclose(corr.loc["b"], 0.6)
+
+    def test_target_length_mismatch(self):
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]}, index=[10, 11, 12, 13])
+        with pytest.raises(ValueError, match="does not match"):
+            corr_mat(df, target=[1, 2, 3], colored=False)
+
+    def test_target_scalar_array(self):
+        # A zero-dimensional ndarray cannot be paired with rows; raise the same
+        # ValueError contract instead of an incidental TypeError from len().
+        df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 1, 4, 3]})
+        with pytest.raises(ValueError, match="one-dimensional"):
+            corr_mat(df, target=np.array(5), colored=False)
+
 
 class Test_plots(unittest.TestCase):
     def tearDown(self):
