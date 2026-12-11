@@ -194,6 +194,23 @@ def cat_plot(  # noqa: C901, PLR0915
     return gs
 
 
+def _target_series(target: list | pd.Series | np.ndarray, data: pd.DataFrame) -> pd.Series:
+    """Return ``target`` as a Series that ``data.corrwith`` pairs with the right rows."""
+    if isinstance(target, pd.Series):
+        return target
+    if isinstance(target, np.ndarray) and target.ndim != 1:
+        msg = f"target ndarray must be one-dimensional, got {target.ndim} dimension(s)"
+        raise ValueError(msg)
+    if len(target) != len(data):
+        msg = (
+            f"Length of target ({len(target)}) does not match number of rows in data ({len(data)})"
+        )
+        raise ValueError(msg)
+    # Build the Series on the data's index so that corrwith
+    # (which aligns on labels) pairs values with the right rows.
+    return pd.Series(target, index=data.index)
+
+
 def corr_mat(
     data: pd.DataFrame,
     split: Literal["pos", "neg", "high", "low"] | None = None,
@@ -260,24 +277,7 @@ def corr_mat(
             data = data.drop(target, axis=1)
 
         elif isinstance(target, (list, pd.Series, np.ndarray)):
-            if isinstance(target, pd.Series):
-                target_data = target
-            else:
-                if isinstance(target, np.ndarray) and target.ndim != 1:
-                    msg = (
-                        f"target ndarray must be one-dimensional, "
-                        f"got {target.ndim} dimension(s)"
-                    )
-                    raise ValueError(msg)
-                if len(target) != len(data):
-                    msg = (
-                        f"Length of target ({len(target)}) does not match "
-                        f"number of rows in data ({len(data)})"
-                    )
-                    raise ValueError(msg)
-                # Build the Series on the data's index so that corrwith
-                # (which aligns on labels) pairs values with the right rows.
-                target_data = pd.Series(target, index=data.index)
+            target_data = _target_series(target, data)
             target = target_data.name
 
         corr = pd.DataFrame(
