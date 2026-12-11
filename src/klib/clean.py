@@ -470,13 +470,14 @@ def mv_col_handling(
     data_temp = data_local.copy()
     for col in cols_mv:
         corrmat = corr_mat(data_temp, colored=False)
-        if abs(corrmat[col]).nlargest(2)[1] > corr_thresh_features:
+        if corrmat[col].drop(col).abs().max() > corr_thresh_features:
             high_corr_features.append(col)
             data_temp = data_temp.drop(columns=[col])
 
     drop_cols = []
     if target is None:
-        data = data.drop(columns=high_corr_features)
+        drop_cols = high_corr_features
+        data = data.drop(columns=drop_cols)
     else:
         corrs = corr_mat(data_local, target=target, colored=False).loc[high_corr_features]
         drop_cols = corrs.loc[abs(corrs.iloc[:, 0]) < corr_thresh_target].index.tolist()
