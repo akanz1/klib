@@ -105,10 +105,15 @@ def clean_column_names(data: pd.DataFrame, *, hints: bool = True) -> pd.DataFram
 
     if dupl_idx := [i for i, x in enumerate(data.columns.duplicated()) if x]:
         dupl_before = data.columns[dupl_idx].tolist()
-        data.columns = [
-            col if col not in data.columns[:i] else f"{col}_{i!s}"
-            for i, col in enumerate(data.columns)
-        ]
+        names = data.columns.tolist()
+        reserved = set(names)
+        for i in dupl_idx:
+            suffix = i
+            while f"{names[i]}_{suffix}" in reserved:
+                suffix += 1
+            names[i] = f"{names[i]}_{suffix}"
+            reserved.add(names[i])
+        data.columns = names
         if hints:
             print_statement = (
                 f"Duplicate column names detected! Columns with index {dupl_idx} and "
