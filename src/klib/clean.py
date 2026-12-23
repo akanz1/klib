@@ -107,11 +107,14 @@ def clean_column_names(data: pd.DataFrame, *, hints: bool = True) -> pd.DataFram
         dupl_before = data.columns[dupl_idx].tolist()
         names = data.columns.tolist()
         reserved = set(names)
+        next_suffix: dict[str, int] = {}
         for i in dupl_idx:
-            suffix = i
-            while f"{names[i]}_{suffix}" in reserved:
+            base = names[i]
+            suffix = max(i, next_suffix.get(base, i))
+            while f"{base}_{suffix}" in reserved:
                 suffix += 1
-            names[i] = f"{names[i]}_{suffix}"
+            next_suffix[base] = suffix + 1
+            names[i] = f"{base}_{suffix}"
             reserved.add(names[i])
         data.columns = names
         if hints:

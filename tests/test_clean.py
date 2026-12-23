@@ -67,8 +67,7 @@ class Test_clean_column_names(unittest.TestCase):
         frame = pd.DataFrame([[1, 2, 3, 4]], columns=["Age", "Age!", "age_1", "age_2"])
         result = clean_column_names(frame, hints=False)
         assert result.columns.is_unique
-        assert result.columns[0] == "age"
-        assert list(result.columns[2:]) == ["age_1", "age_2"]
+        assert list(result.columns) == ["age", "age_3", "age_1", "age_2"]
         assert result.iloc[0].tolist() == [1, 2, 3, 4]
         pd.testing.assert_frame_equal(result, clean_column_names(result.copy(), hints=False))
 
