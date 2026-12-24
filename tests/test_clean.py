@@ -336,10 +336,13 @@ class Test_pool_duplicate_subsets(unittest.TestCase):
         expected = pool_duplicate_subsets(self.df_data_subsets, exclude=["c1"])
 
         result = pool_duplicate_subsets(df, exclude=["c1"])
-        assert result.shape == (6, 4)
         assert result.index.tolist() == [10, 11, 12, 13, 14, 15]
-        assert result["c1"].tolist() == expected["c1"].tolist()
-        assert result["c3"].tolist() == expected["c3"].tolist()
+        # pooled_vars holds the index label of the first row of each subset
+        assert result["pooled_vars"].tolist() == (expected["pooled_vars"] + 10).tolist()
+        pd.testing.assert_frame_equal(
+            result.drop(columns="pooled_vars").reset_index(drop=True),
+            expected.drop(columns="pooled_vars"),
+        )
 
 
 class Test_mv_col_handling(unittest.TestCase):
