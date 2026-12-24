@@ -330,6 +330,17 @@ class Test_pool_duplicate_subsets(unittest.TestCase):
             return_details=True,
         )[1] == ["c2", "c5", "c6"]
 
+    def test_pool_duplicate_subsets_index(self) -> None:
+        # the excluded columns have to stay in the rows they came from
+        df = self.df_data_subsets.set_axis([10, 11, 12, 13, 14, 15])
+        expected = pool_duplicate_subsets(self.df_data_subsets, exclude=["c1"])
+
+        result = pool_duplicate_subsets(df, exclude=["c1"])
+        assert result.shape == (6, 4)
+        assert result.index.tolist() == [10, 11, 12, 13, 14, 15]
+        assert result["c1"].tolist() == expected["c1"].tolist()
+        assert result["c3"].tolist() == expected["c3"].tolist()
+
 
 class Test_mv_col_handling(unittest.TestCase):
     @classmethod

@@ -580,10 +580,11 @@ def pool_duplicate_subsets(
             unique_subset = (
                 best_subset.drop_duplicates().reset_index().rename(columns={"index": "pooled_vars"})
             )
+            index = data.index
             data = data.merge(unique_subset, how="left", on=subset_cols).drop(
                 columns=subset_cols,
             )
-            data.index = pd.RangeIndex(len(data))
+            data.index = index
             break
 
     data = pd.concat([data, pd.DataFrame(excluded_cols)], axis=1)
