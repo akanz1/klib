@@ -151,6 +151,13 @@ class Test_data_cleaning(unittest.TestCase):
         assert cleaned.shape == (5, 5)
         assert "keep_me" in cleaned.columns
 
+        # other single valued columns are still dropped
+        df_renamed = df_renamed.assign(**{"Drop Me": 2})
+        cleaned = data_cleaning(df_renamed, col_exclude=["Keep Me"], show=None)
+        assert cleaned.shape == (5, 5)
+        assert "keep_me" in cleaned.columns
+        assert "drop_me" not in cleaned.columns
+
         assert data_cleaning(
             self.df_data_cleaning,
             show="changes",
