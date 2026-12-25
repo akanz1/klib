@@ -344,6 +344,16 @@ class Test_pool_duplicate_subsets(unittest.TestCase):
             expected.drop(columns="pooled_vars"),
         )
 
+        # repeated index labels must not give different subsets the same id
+        df = self.df_data_subsets.set_axis([10, 11, 12, 10, 11, 12])
+        result = pool_duplicate_subsets(df, exclude=["c1"])
+        assert result.index.tolist() == [10, 11, 12, 10, 11, 12]
+        pd.testing.assert_frame_equal(result.reset_index(drop=True), expected)
+
+        # the name of the index does not end up as the name of the pooled column
+        df = self.df_data_subsets.rename_axis("id")
+        assert "pooled_vars" in pool_duplicate_subsets(df, exclude=["c1"]).columns
+
 
 class Test_mv_col_handling(unittest.TestCase):
     @classmethod

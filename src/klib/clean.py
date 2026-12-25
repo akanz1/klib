@@ -577,10 +577,11 @@ def pool_duplicate_subsets(
             best_subset = data[list(next(iter(best_subset)))]
             subset_cols = best_subset.columns.tolist()
 
-            unique_subset = (
-                best_subset.drop_duplicates().reset_index().rename(columns={"index": "pooled_vars"})
-            )
             index = data.index
+            first_rows = np.flatnonzero(~best_subset.duplicated())
+            # Repeated index labels cannot identify a subset, use the row positions instead
+            pooled_vars = index[first_rows] if index.is_unique else first_rows
+            unique_subset = best_subset.iloc[first_rows].assign(pooled_vars=pooled_vars)
             data = data.merge(unique_subset, how="left", on=subset_cols).drop(
                 columns=subset_cols,
             )
