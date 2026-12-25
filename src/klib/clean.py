@@ -361,7 +361,10 @@ def data_cleaning(
     )
 
     if clean_col_names:
+        # col_exclude holds the original names, keep track of them through the renaming
+        excluded = data_cleaned.columns.isin(col_exclude)
         data_cleaned = clean_column_names(data_cleaned)
+        col_exclude = [*col_exclude, *data_cleaned.columns[excluded]]
 
     single_val_cols = data_cleaned.columns[
         data_cleaned.nunique(dropna=False) == 1  # noqa: PD101

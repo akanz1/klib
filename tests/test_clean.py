@@ -145,6 +145,12 @@ class Test_data_cleaning(unittest.TestCase):
 
         assert data_cleaning(self.df_data_cleaning, col_exclude=["c6"]).shape == (5, 5)
 
+        # an excluded column is kept even if cleaning the column names renames it
+        df_renamed = self.df_data_cleaning.rename(columns={"c6": "Keep Me"})
+        cleaned = data_cleaning(df_renamed, col_exclude=["Keep Me"], show=None)
+        assert cleaned.shape == (5, 5)
+        assert "keep_me" in cleaned.columns
+
         assert data_cleaning(
             self.df_data_cleaning,
             show="changes",
