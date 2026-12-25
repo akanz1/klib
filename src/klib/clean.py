@@ -376,7 +376,11 @@ def data_cleaning(
 
     if clean_col_names:
         data_cleaned = clean_column_names(data_cleaned)
-        cat_exclude = [*cat_exclude, *data_cleaned.columns[cat_excluded]]
+        # Names that are not in the data may already be the cleaned ones, so keep them
+        cat_exclude = [
+            *(col for col in cat_exclude if col not in data.columns),
+            *data_cleaned.columns[cat_excluded],
+        ]
 
     single_val = (data_cleaned.nunique(dropna=False) == 1).to_numpy() & ~excluded  # noqa: PD101
     single_val_cols = data_cleaned.columns[single_val].tolist()

@@ -172,8 +172,14 @@ class Test_data_cleaning(unittest.TestCase):
         )
         for cat_exclude in (["My Cat"], ["my_cat"]):
             cleaned = data_cleaning(df_cat, cat_exclude=cat_exclude, show=None)
-            assert cleaned["my_cat"].dtype != "category"
+            assert cleaned["my_cat"].dtype == "string"
             assert cleaned["other"].dtype == "category"
+
+        # a column that is renamed to the name of an excluded column is still converted
+        df_cat = df_cat.rename(columns={"Other": "my_cat"})
+        cleaned = data_cleaning(df_cat, cat_exclude=["my_cat"], show=None)
+        assert cleaned["my_cat"].dtype == "category"
+        assert cleaned["my_cat_2"].dtype == "string"
 
         assert data_cleaning(
             self.df_data_cleaning,
