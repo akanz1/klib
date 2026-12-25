@@ -166,6 +166,15 @@ class Test_data_cleaning(unittest.TestCase):
         assert "keep_me" in cleaned.columns
         assert "drop_me" not in cleaned.columns
 
+        # the same goes for columns excluded from the categorical conversion
+        df_cat = pd.DataFrame(
+            {"id": range(100), "My Cat": ["a", "b"] * 50, "Other": ["c", "d"] * 50},
+        )
+        for cat_exclude in (["My Cat"], ["my_cat"]):
+            cleaned = data_cleaning(df_cat, cat_exclude=cat_exclude, show=None)
+            assert cleaned["my_cat"].dtype != "category"
+            assert cleaned["other"].dtype == "category"
+
         assert data_cleaning(
             self.df_data_cleaning,
             show="changes",
