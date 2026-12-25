@@ -368,14 +368,15 @@ def data_cleaning(
         col_exclude=col_exclude,
     )
 
+    # col_exclude holds the original names, so mark the columns before they are renamed
+    excluded = data_cleaned.columns.isin(col_exclude)
+
     if clean_col_names:
         data_cleaned = clean_column_names(data_cleaned)
 
-    single_val_cols = data_cleaned.columns[
-        data_cleaned.nunique(dropna=False) == 1  # noqa: PD101
-    ].tolist()
-    single_val_cols = [col for col in single_val_cols if col not in col_exclude]
-    data_cleaned = data_cleaned.drop(columns=single_val_cols)
+    single_val = (data_cleaned.nunique(dropna=False) == 1).to_numpy() & ~excluded  # noqa: PD101
+    single_val_cols = data_cleaned.columns[single_val].tolist()
+    data_cleaned = data_cleaned.loc[:, ~single_val]
 
     dupl_rows = None
 
