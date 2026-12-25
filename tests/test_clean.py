@@ -63,6 +63,14 @@ class Test_clean_column_names(unittest.TestCase):
                 == expected_results[i]
             )
 
+    def test_clean_column_names_reserves_existing_suffixes(self) -> None:
+        frame = pd.DataFrame([[1, 2, 3, 4]], columns=["Age", "Age!", "age_1", "age_2"])
+        result = clean_column_names(frame, hints=False)
+        assert result.columns.is_unique
+        assert list(result.columns) == ["age", "age_3", "age_1", "age_2"]
+        assert result.iloc[0].tolist() == [1, 2, 3, 4]
+        pd.testing.assert_frame_equal(result, clean_column_names(result.copy(), hints=False))
+
     def test_clean_column_names_prints(self) -> None:
         captured_output = io.StringIO()
         sys.stdout = captured_output
