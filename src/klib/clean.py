@@ -267,12 +267,11 @@ def drop_missing(
 
     data = pd.concat([data_dropped, data_exclude], axis=1)
 
-    return data.drop(
-        index=data.loc[
-            _missing_vals(data)["mv_rows_ratio"] > drop_threshold_rows,
-            :,
-        ].index,
-    ).dropna(axis=0, how="all")
+    # Index labels can repeat, so select the rows with a mask instead of dropping by label
+    return data.loc[
+        ~(_missing_vals(data)["mv_rows_ratio"] > drop_threshold_rows),
+        :,
+    ].dropna(axis=0, how="all")
 
 
 def data_cleaning(
