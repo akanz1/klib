@@ -131,6 +131,13 @@ class Test_drop_missing(unittest.TestCase):
             col_exclude=["c1"],
         ).shape == (3, 5)
 
+    def test_drop_missing_repeated_index_labels(self) -> None:
+        # The rows that are kept share their labels with the rows that are dropped
+        data = self.df_data_drop.set_axis([0, 1, 0, 1, 2, 2])
+        for threshold, rows in ((1, [2, 3, 4, 5]), (0.49, [2, 3, 4]), (0.24, [2, 3])):
+            result = drop_missing(data, drop_threshold_rows=threshold)
+            assert result.equals(data.iloc[rows, 1:])
+
 
 class Test_data_cleaning(unittest.TestCase):
     @classmethod
@@ -146,6 +153,12 @@ class Test_data_cleaning(unittest.TestCase):
             ],
             columns=["c1", "c2", "c3", "c 4", "c5", "c6"],
         )
+
+    def test_data_cleaning_repeated_index_labels(self) -> None:
+        jan = pd.DataFrame({"name": ["Ann", "Ben", "Cat"], "score": [1, 2, 3]})
+        feb = pd.DataFrame({"name": ["Dan", "Ben", "Eve"], "score": [4, 2, 5]})
+        cleaned = data_cleaning(pd.concat([jan, feb]), show=None)
+        assert cleaned["name"].tolist() == ["Ann", "Ben", "Cat", "Dan", "Eve"]
 
     def test_data_cleaning(self) -> None:
         assert data_cleaning(self.df_data_cleaning, show="all").shape == (5, 4)

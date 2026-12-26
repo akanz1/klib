@@ -175,7 +175,7 @@ def _drop_duplicates(data: pd.DataFrame) -> tuple[pd.DataFrame, list[str | int]]
     """
     data = pd.DataFrame(data).copy()
     dupl_rows = data[data.duplicated()].index.tolist()
-    data = data.drop(dupl_rows, axis="index").reset_index(drop=True)
+    data = data.drop_duplicates().reset_index(drop=True)
 
     return data, dupl_rows
 
