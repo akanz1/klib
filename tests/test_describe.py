@@ -172,6 +172,35 @@ class Test_plots(unittest.TestCase):
 
         assert cat_plot(data, figsize=(4, 4)) is not None
 
+    def test_cat_plot_non_string_columns(self):
+        values = [1, 2, 0, 10, 2, 1, 0, 1, 1, 10, 5, 5, 7]
+        columns = {
+            "bool": [value > 1 for value in values],
+            "nullable_bool": pd.array([value > 1 for value in values], dtype="boolean"),
+            "date": pd.Timestamp("2024-01-01") + pd.to_timedelta(values, unit="D"),
+            "int_category": pd.Categorical(values),
+            "mixed": pd.Series([*values[:-1], "a"], dtype="object"),
+        }
+
+        for name, column in columns.items():
+            data = pd.DataFrame({name: column})
+            axes = cat_plot(data, figsize=(4, 4)).figure.axes
+            # The plot of the same values as strings is the reference
+            expected = cat_plot(data.map(str), figsize=(4, 4)).figure.axes
+
+            assert [bar.get_height() for bar in axes[0].patches] == [
+                bar.get_height() for bar in expected[0].patches
+            ]
+            assert [label.get_text() for label in axes[0].get_xticklabels()] == [
+                label.get_text() for label in expected[0].get_xticklabels()
+            ]
+            assert axes[1].texts[0].get_text() == expected[1].texts[0].get_text()
+            np.testing.assert_array_equal(
+                axes[2].collections[0].get_array(),
+                expected[2].collections[0].get_array(),
+            )
+        plt.close("all")
+
     def test_corr_plot_smoke(self):
         data = pd.DataFrame(
             {
