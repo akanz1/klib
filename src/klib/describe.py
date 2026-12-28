@@ -119,13 +119,13 @@ def cat_plot(  # noqa: C901, PLR0915
         if bottom == 0:
             value_counts_bot = value_counts_idx_bot = []
 
-        data.loc[data[col].isin(value_counts_idx_top), col] = 10
-        data.loc[data[col].isin(value_counts_idx_bot), col] = 0
-        data.loc[((data[col] != 10) & (data[col] != 0)), col] = 5  # noqa: PLR2004
+        is_top = data[col].isin(value_counts_idx_top)
+        is_bot = data[col].isin(value_counts_idx_bot)
+        data[col] = np.select([is_top, is_bot], [10.0, 0.0], default=5.0)
         data[col] = data[col].rolling(2, min_periods=1).mean()
 
-        value_counts_idx_top = [elem[:20] for elem in value_counts_idx_top]
-        value_counts_idx_bot = [elem[:20] for elem in value_counts_idx_bot]
+        value_counts_idx_top = [str(elem)[:20] for elem in value_counts_idx_top]
+        value_counts_idx_bot = [str(elem)[:20] for elem in value_counts_idx_bot]
         sum_top = sum(value_counts_top)
         sum_bot = sum(value_counts_bot)
 
