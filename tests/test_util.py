@@ -130,6 +130,13 @@ class Test__drop_duplicates(unittest.TestCase):
         # Test number of duplicates
         assert len(_drop_duplicates(self.data_dupl_df)[1]) == 3
 
+    def test__drop_dupl_repeated_index_labels(self) -> None:
+        data = self.data_dupl_df.set_axis([0, 1, 0, 1, 2, 3, 2])
+        result, dupl_rows = _drop_duplicates(data)
+        # Only the duplicates are dropped, not every row that shares their label
+        assert result.equals(self.data_dupl_df.drop_duplicates().reset_index(drop=True))
+        assert dupl_rows == [0, 1, 2]
+
 
 class Test__missing_vals(unittest.TestCase):
     @classmethod
