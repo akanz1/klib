@@ -565,17 +565,12 @@ def pool_duplicate_subsets(
         data = data.drop(columns=exclude)
 
     subset_cols = []
-    for i in range(data.shape[1] + 1 - min_col_pool):
-        # Consider only columns with lots of duplicates
-        check = [
-            col for col in data.columns if data.duplicated(subset=col).mean() > col_dupl_thresh
-        ]
+    # Consider only columns with lots of duplicates
+    check = [col for col in data.columns if data.duplicated(subset=col).mean() > col_dupl_thresh]
 
-        # Identify all possible combinations for the current interation
-        if check:
-            combinations = itertools.combinations(check, len(check) - i)
-        else:
-            continue
+    for n_cols in range(len(check), max(min_col_pool, 1) - 1, -1):
+        # Identify all possible combinations for the current iteration
+        combinations = itertools.combinations(check, n_cols)
 
         # Check subsets for all possible combinations
         ratios = [*(data.duplicated(subset=list(comb)).mean() for comb in combinations)]
@@ -585,7 +580,7 @@ def pool_duplicate_subsets(
         if max(ratios) > subset_thresh:
             # Get the best possible iterator and process the data
             best_subset = itertools.islice(
-                itertools.combinations(check, len(check) - i),
+                itertools.combinations(check, n_cols),
                 max_idx,
                 max_idx + 1,
             )

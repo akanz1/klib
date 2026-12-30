@@ -379,6 +379,28 @@ class Test_pool_duplicate_subsets(unittest.TestCase):
             return_details=True,
         )[1] == ["c2", "c5", "c6"]
 
+    def test_pool_duplicate_subsets_min_col_pool(self) -> None:
+        # a and b repeat, but never all three of a, b and c together
+        data = pd.DataFrame(
+            {
+                "a": [0, 0, 1, 1, 2, 2],
+                "b": [0, 0, 1, 1, 2, 2],
+                "c": [0, 1, 0, 1, 0, 1],
+                "id1": range(6),
+                "id2": range(6, 12),
+                "id3": range(12, 18),
+            },
+        )
+        # the unique columns can't be pooled and must not lower the size of the subset
+        for df in (data[["a", "b", "c"]], data):
+            result, subset_cols = pool_duplicate_subsets(df, return_details=True)
+            assert subset_cols == []
+            pd.testing.assert_frame_equal(result, df)
+
+            result, subset_cols = pool_duplicate_subsets(df, min_col_pool=2, return_details=True)
+            assert subset_cols == ["a", "b"]
+            assert result["pooled_vars"].tolist() == [0, 0, 2, 2, 4, 4]
+
     def test_pool_duplicate_subsets_index(self) -> None:
         # the excluded columns have to stay in the rows they came from
         df = self.df_data_subsets.set_axis([10, 11, 12, 13, 14, 15])
