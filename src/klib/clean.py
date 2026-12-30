@@ -480,10 +480,15 @@ def mv_col_handling(
     data_local = data.copy()
     mv_ratios = _missing_vals(data_local)["mv_cols_ratio"]
     cols_mv = mv_ratios[mv_ratios > mv_threshold].index.tolist()
+    if isinstance(target, str):
+        # The target is not a feature, so keep its values and never drop it
+        cols_mv = [col for col in cols_mv if col != target]
     data_local[cols_mv] = data_local[cols_mv].notna().astype(int)
 
     high_corr_features = []
     data_temp = data_local.copy()
+    if isinstance(target, str):
+        data_temp = data_temp.drop(columns=[target])
     for col in cols_mv:
         corrmat = corr_mat(data_temp, colored=False)
         if corrmat[col].drop(col).abs().max() > corr_thresh_features:

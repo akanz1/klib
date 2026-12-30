@@ -440,3 +440,23 @@ class Test_mv_col_handling(unittest.TestCase):
         )
         assert drop_cols == ["m1"]
         assert data.columns.tolist() == ["m2", "y"]
+
+    def test_mv_col_handling_target_with_missing_values(self) -> None:
+        # m1 and m2 are present exactly where y is high, and y has missing values itself
+        y = pd.Series([0.0, 1.0] * 10).sort_values(ignore_index=True)
+        y[[0, 5, 10, 15]] = np.nan
+        for df in (self.df_mv.assign(y=y), self.df_mv.assign(y=y)[["y", "m1", "m2"]]):
+            expected = mv_col_handling(df.drop(columns="y"), target=y, return_details=True)
+            data, cols_mv, drop_cols = mv_col_handling(df, target="y", return_details=True)
+            assert cols_mv == expected[1] == ["m1", "m2"]
+            assert drop_cols == expected[2] == []
+            assert data.equals(df)
+
+    def test_mv_col_handling_never_drops_the_target(self) -> None:
+        # y is missing exactly where m1 and m2 are, and comes first
+        df = self.df_mv[["y", "m1", "m2"]].copy()
+        df.loc[:9, "y"] = np.nan
+        data, cols_mv, drop_cols = mv_col_handling(df, target="y", return_details=True)
+        assert cols_mv == ["m1", "m2"]
+        assert "y" not in drop_cols
+        assert "y" in data.columns
