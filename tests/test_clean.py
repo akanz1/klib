@@ -332,6 +332,11 @@ class Test_convert_dtypes(unittest.TestCase):
         assert result["big_ints"].isna().tolist() == [False, False, True]
         assert result["complex"].dtype.name == "complex128"
 
+    def test_convert_dtypes_without_rows(self) -> None:
+        result = convert_datatypes(self.df_data_convert.iloc[:0])
+        assert result.shape == (0, self.df_data_convert.shape[1])
+        assert "category" not in result.dtypes.astype(str).tolist()
+
 
 class Test_pool_duplicate_subsets(unittest.TestCase):
     @classmethod
