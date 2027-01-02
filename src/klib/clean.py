@@ -195,7 +195,8 @@ def convert_datatypes(
 
     # Second pass: check for categorical conversion on string/object columns
     for col in data.columns:
-        unique_vals_ratio = data[col].nunique(dropna=False) / data.shape[0]
+        # Without rows there are no repeated values that would justify a category
+        unique_vals_ratio = data[col].nunique(dropna=False) / data.shape[0] if len(data) else 1
         # Check for both object and string dtypes (pandas 3.0 uses StringDtype)
         is_string_like = (
             data[col].dtype == "object"
