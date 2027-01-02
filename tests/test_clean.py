@@ -63,6 +63,16 @@ class Test_clean_column_names(unittest.TestCase):
                 == expected_results[i]
             )
 
+    def test_clean_column_names_separates_comparison_signs(self) -> None:
+        frame = pd.DataFrame(columns=["a<b", "a>b", "a=b", "a < c", "d<"])
+        assert list(clean_column_names(frame).columns) == [
+            "a_smaller_b",
+            "a_larger_b",
+            "a_equal_b",
+            "a_smaller_c",
+            "d_smaller",
+        ]
+
     def test_clean_column_names_reserves_existing_suffixes(self) -> None:
         frame = pd.DataFrame([[1, 2, 3, 4]], columns=["Age", "Age!", "age_1", "age_2"])
         result = clean_column_names(frame, hints=False)

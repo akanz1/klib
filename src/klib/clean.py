@@ -84,7 +84,7 @@ def clean_column_names(data: pd.DataFrame, *, hints: bool = True) -> pd.DataFram
         .str.replace(r"[!?:;/]", "_", regex=True)
         .str.replace("+", "_plus_", regex=False)
         .str.replace("*", "_times_", regex=False)
-        .str.replace("<", "_smaller", regex=False)
+        .str.replace("<", "_smaller_", regex=False)
         .str.replace(">", "_larger_", regex=False)
         .str.replace("=", "_equal_", regex=False)
         .str.replace("ä", "ae", regex=False)
